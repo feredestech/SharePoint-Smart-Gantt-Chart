@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ אפשרויות',
     Toolbar_MoreOptionsTitle: 'אפשרויות נוספות',
     Toolbar_ExportToExcel: '📊 ייצוא ל-Excel',
-    Toolbar_ExportToPowerPoint: '📑 ייצוא ל-PowerPoint',
+    Toolbar_ExportHtml: '📑 ייצוא ל-HTML',
+    Toolbar_ExportMarkdown: '📑 ייצוא ל-Markdown',
     Toolbar_ScrollToTodayTitle: 'גלול להיום',
     Toolbar_TodayButton: '◉ היום',
     Toolbar_ImportTasks: '📥 ייבוא משימות…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'לא ניתן היה לשמור את המשימה: {message}',
     SmartGantt_CouldNotDeleteTask: 'לא ניתן היה למחוק את המשימה: {message}',
     SmartGantt_ImageExportFailed: 'ייצוא התמונה נכשל: {message}',
-    SmartGantt_PowerPointExportFailed: 'ייצוא ל-PowerPoint נכשל: {message}',
+    SmartGantt_ReportExportFailed: 'ייצוא ל-{format} נכשל: {message}',
     SmartGantt_PortfolioExportFailed: 'ייצוא תיק הפרויקטים נכשל: {message}',
     SmartGantt_CouldNotUpdateTask: 'לא ניתן היה לעדכן את המשימה: {message}',
 

@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Opties',
     Toolbar_MoreOptionsTitle: 'Meer opties',
     Toolbar_ExportToExcel: '📊 Exporteren naar Excel',
-    Toolbar_ExportToPowerPoint: '📑 Exporteren naar PowerPoint',
+    Toolbar_ExportHtml: '📑 Exporteren naar HTML',
+    Toolbar_ExportMarkdown: '📑 Exporteren naar Markdown',
     Toolbar_ScrollToTodayTitle: 'Ga naar vandaag',
     Toolbar_TodayButton: '◉ Vandaag',
     Toolbar_ImportTasks: '📥 Taken importeren…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Kon de taak niet opslaan: {message}',
     SmartGantt_CouldNotDeleteTask: 'Kon de taak niet verwijderen: {message}',
     SmartGantt_ImageExportFailed: 'Afbeeldingsexport mislukt: {message}',
-    SmartGantt_PowerPointExportFailed: 'PowerPoint-export mislukt: {message}',
+    SmartGantt_ReportExportFailed: '{format}-export mislukt: {message}',
     SmartGantt_PortfolioExportFailed: 'Portfolio-export mislukt: {message}',
     SmartGantt_CouldNotUpdateTask: 'Kon de taak niet bijwerken: {message}',
 

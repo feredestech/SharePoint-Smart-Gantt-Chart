@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ विकल्प',
     Toolbar_MoreOptionsTitle: 'अधिक विकल्प',
     Toolbar_ExportToExcel: '📊 Excel में निर्यात करें',
-    Toolbar_ExportToPowerPoint: '📑 PowerPoint में निर्यात करें',
+    Toolbar_ExportHtml: '📑 HTML में निर्यात करें',
+    Toolbar_ExportMarkdown: '📑 Markdown में निर्यात करें',
     Toolbar_ScrollToTodayTitle: 'आज तक स्क्रॉल करें',
     Toolbar_TodayButton: '◉ आज',
     Toolbar_ImportTasks: '📥 कार्य आयात करें…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'कार्य सहेजा नहीं जा सका: {message}',
     SmartGantt_CouldNotDeleteTask: 'कार्य हटाया नहीं जा सका: {message}',
     SmartGantt_ImageExportFailed: 'छवि निर्यात विफल हुआ: {message}',
-    SmartGantt_PowerPointExportFailed: 'PowerPoint निर्यात विफल हुआ: {message}',
+    SmartGantt_ReportExportFailed: '{format} निर्यात विफल हुआ: {message}',
     SmartGantt_PortfolioExportFailed: 'पोर्टफोलियो निर्यात विफल हुआ: {message}',
     SmartGantt_CouldNotUpdateTask: 'कार्य अपडेट नहीं किया जा सका: {message}',
 

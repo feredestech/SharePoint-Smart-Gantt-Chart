@@ -28,7 +28,8 @@ declare interface ISmartGanttWebPartStrings {
   Toolbar_OptionsButton: string;
   Toolbar_MoreOptionsTitle: string;
   Toolbar_ExportToExcel: string;
-  Toolbar_ExportToPowerPoint: string;
+  Toolbar_ExportHtml: string;
+  Toolbar_ExportMarkdown: string;
   Toolbar_ScrollToTodayTitle: string;
   Toolbar_TodayButton: string;
   Toolbar_ImportTasks: string;
@@ -419,7 +420,7 @@ declare interface ISmartGanttWebPartStrings {
   SmartGantt_CouldNotSaveTask: string;
   SmartGantt_CouldNotDeleteTask: string;
   SmartGantt_ImageExportFailed: string;
-  SmartGantt_PowerPointExportFailed: string;
+  SmartGantt_ReportExportFailed: string;
   SmartGantt_PortfolioExportFailed: string;
   SmartGantt_CouldNotUpdateTask: string;
 

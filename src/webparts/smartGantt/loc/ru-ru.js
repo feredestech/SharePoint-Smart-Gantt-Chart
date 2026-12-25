@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Параметры',
     Toolbar_MoreOptionsTitle: 'Дополнительные параметры',
     Toolbar_ExportToExcel: '📊 Экспорт в Excel',
-    Toolbar_ExportToPowerPoint: '📑 Экспорт в PowerPoint',
+    Toolbar_ExportHtml: '📑 Экспорт в HTML',
+    Toolbar_ExportMarkdown: '📑 Экспорт в Markdown',
     Toolbar_ScrollToTodayTitle: 'Прокрутить к сегодняшнему дню',
     Toolbar_TodayButton: '◉ Сегодня',
     Toolbar_ImportTasks: '📥 Импортировать задачи…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Не удалось сохранить задачу: {message}',
     SmartGantt_CouldNotDeleteTask: 'Не удалось удалить задачу: {message}',
     SmartGantt_ImageExportFailed: 'Не удалось экспортировать изображение: {message}',
-    SmartGantt_PowerPointExportFailed: 'Не удалось выполнить экспорт в PowerPoint: {message}',
+    SmartGantt_ReportExportFailed: 'Не удалось выполнить экспорт в {format}: {message}',
     SmartGantt_PortfolioExportFailed: 'Не удалось выполнить экспорт портфеля: {message}',
     SmartGantt_CouldNotUpdateTask: 'Не удалось обновить задачу: {message}',
 

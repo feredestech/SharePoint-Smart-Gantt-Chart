@@ -1,4 +1,5 @@
 import * as React from 'react';
+import type { ReportFormat } from '../../services/TextReportService';
 import { Callout, DirectionalHint } from '@fluentui/react';
 import { IProject, ViewMode, ZoomLevel, IGanttDisplaySettings, ITaskFilter } from '../../models';
 import { FilterBar } from './FilterBar';
@@ -52,7 +53,7 @@ interface IToolbarProps {
   onImportAsProject: () => void;
   onExportExcel: () => void;
   onExportImage: () => void;
-  onExportPowerPoint: () => void;
+  onExportReport: (format: ReportFormat) => void;
   onExportCsv: () => void;
   onExportIcs: () => void;
   onPrint: () => void;
@@ -64,7 +65,7 @@ interface IToolbarProps {
   canUndo: boolean;
   canRedo: boolean;
   onPortfolioExportExcel: () => void;
-  onPortfolioExportPowerPoint: () => void;
+  onPortfolioExportReport: (format: ReportFormat) => void;
   onPortfolioExportImage: () => void;
   onPortfolioPrint: () => void;
   onOpenSettings: () => void;
@@ -99,7 +100,7 @@ const ToolbarComponent: React.FC<IToolbarProps> = ({
   onImportAsProject,
   onExportExcel,
   onExportImage,
-  onExportPowerPoint,
+  onExportReport,
   onExportCsv,
   onExportIcs,
   onPrint,
@@ -111,7 +112,7 @@ const ToolbarComponent: React.FC<IToolbarProps> = ({
   canUndo,
   canRedo,
   onPortfolioExportExcel,
-  onPortfolioExportPowerPoint,
+  onPortfolioExportReport,
   onPortfolioExportImage,
   onPortfolioPrint,
   onOpenSettings,
@@ -296,8 +297,11 @@ const ToolbarComponent: React.FC<IToolbarProps> = ({
                     <CalloutMenuItem className={styles.calloutItem} onClick={() => { setMoreCalloutVisible(false); onPortfolioExportExcel(); }}>
                       {strings.Toolbar_ExportToExcel}
                     </CalloutMenuItem>
-                    <CalloutMenuItem className={styles.calloutItem} onClick={() => { setMoreCalloutVisible(false); onPortfolioExportPowerPoint(); }}>
-                      {strings.Toolbar_ExportToPowerPoint}
+                    <CalloutMenuItem className={styles.calloutItem} onClick={() => { setMoreCalloutVisible(false); onPortfolioExportReport('html'); }}>
+                      {strings.Toolbar_ExportHtml}
+                    </CalloutMenuItem>
+                    <CalloutMenuItem className={styles.calloutItem} onClick={() => { setMoreCalloutVisible(false); onPortfolioExportReport('md'); }}>
+                      {strings.Toolbar_ExportMarkdown}
                     </CalloutMenuItem>
                     <CalloutMenuItem className={styles.calloutItem} onClick={() => { setMoreCalloutVisible(false); onPortfolioExportImage(); }}>
                       {strings.Toolbar_ExportAsImage}
@@ -414,8 +418,11 @@ const ToolbarComponent: React.FC<IToolbarProps> = ({
                     <CalloutMenuItem className={styles.calloutItem} onClick={() => { setMoreCalloutVisible(false); onExportExcel(); }}>
                       {strings.Toolbar_ExportToExcel}
                     </CalloutMenuItem>
-                    <CalloutMenuItem className={styles.calloutItem} onClick={() => { setMoreCalloutVisible(false); onExportPowerPoint(); }}>
-                      {strings.Toolbar_ExportToPowerPoint}
+                    <CalloutMenuItem className={styles.calloutItem} onClick={() => { setMoreCalloutVisible(false); onExportReport('html'); }}>
+                      {strings.Toolbar_ExportHtml}
+                    </CalloutMenuItem>
+                    <CalloutMenuItem className={styles.calloutItem} onClick={() => { setMoreCalloutVisible(false); onExportReport('md'); }}>
+                      {strings.Toolbar_ExportMarkdown}
                     </CalloutMenuItem>
                     <CalloutMenuItem className={styles.calloutItem} onClick={() => { setMoreCalloutVisible(false); onExportCsv(); }}>
                       {strings.Toolbar_ExportCsv}

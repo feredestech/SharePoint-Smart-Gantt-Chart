@@ -44,7 +44,7 @@ Guests who have been invited to the SharePoint site and granted **Site Member (C
 
 - View projects in all views — Portfolio, Gantt, List, Kanban, and Dashboard
 - Add, edit, and delete tasks
-- Export to Excel, PowerPoint, and PNG
+- Export to Excel, HTML, Markdown, and PNG
 - Import tasks from an Excel or CSV file
 - Be listed as "Assigned To" on any task — type the person's name (and optionally an email) as free text; no Azure AD account lookup is required
 
@@ -478,7 +478,7 @@ Use the **Cards / Timeline** toggle in the Portfolio header to switch to a singl
 - **Group.** Group rows by **Status**, **Health**, or **Manager**, and collapse or expand each group with its header, or use **Collapse all** / **Expand all**. Each header shows the date span of its projects.
 - **Open a project.** Click a row to open that project's Gantt chart. Click a milestone diamond to open the Gantt scrolled to that milestone's date.
 
-Projects with no dates show *No dates*, and projects whose stats could not be loaded show *Stats unavailable* instead of a bar. The **PowerPoint** portfolio export includes the timeline on its own slides.
+Projects with no dates show *No dates*, and projects whose stats could not be loaded show *Stats unavailable* instead of a bar.
 
 ### Sorting and Refreshing
 
@@ -631,20 +631,13 @@ Choose **🖨 Print / Save as PDF** to open the print dialog for the Gantt chart
 
 ### Portfolio exports
 
-In Portfolio view, the ⋯ menu exports the whole portfolio as Excel, CSV (`Portfolio Summary.csv`), or PowerPoint. **Export as Image (PNG)** and **Print / Save as PDF** produce a picture of the portfolio timeline (whichever layout is showing), following your current search, filters, sort and grouping. The Excel file includes its header row even when there are no projects, and the PowerPoint table (and the project timeline) continue onto additional slides when there are many projects. Colors are validated on export so a malformed color can't break the file.
+In Portfolio view, the ⋯ menu exports the whole portfolio as Excel, CSV (`Portfolio Summary.csv`), HTML or Markdown. **Export as Image (PNG)** and **Print / Save as PDF** produce a picture of the portfolio timeline (whichever layout is showing), following your current search, filters, sort and grouping. The Excel file includes its header row even when there are no projects. Colors are validated on export so a malformed color can't break the file.
 
-### Export to PowerPoint
+### Export as HTML or Markdown
 
-![PowerPoint export — Cover, Summary, and Gantt slides](docs/screenshots/screenshot-pptx-export.png)
+Choose **Export to HTML** or **Export to Markdown** from the project or portfolio menu. Reports are generated in the browser, with no new service or library. Project reports include details, task counts, progress, tasks, assignees, dependencies and baseline dates. Portfolio reports include all non-archived projects, available statistics and dated milestones; unavailable statistics remain blank. Reports are snapshots, not a live connection to the lists.
 
-Downloads `<Project Name> - Project Report.pptx` — a ready-to-present four-slide deck:
-
-| Slide | Contents |
-|---|---|
-| **Cover** | Project title, status, date range, description, and project manager on a branded background |
-| **Project Summary** | Task counts by status, overall progress bar, and a status breakdown table |
-| **Gantt Timeline** | The full Gantt chart as a high-resolution image, scaled to fill the slide |
-| **Summary & Recent Activity** | Project overview on the left; tasks completed or updated in the past 7 days on the right |
+HTML is a self-contained, script-free report with accessible tables; Markdown is a portable text report. Save them in an approved SharePoint document library if they are to be used as a knowledge source. Output headings are standardized in English, while the exported data is preserved as entered.
 
 ### Export as Image (PNG)
 
@@ -849,7 +842,7 @@ Dragged the wrong bar? Press **Ctrl+Z** (or the Undo button). Dependent tasks th
 Start a project in Excel with your work breakdown structure, then import it. Mapping takes less than a minute and saves a lot of manual entry.
 
 **The ⋯ menu**
-The three-dot menu in the top-right of the toolbar contains all the less-common actions: Import Tasks, Export to Excel, Export Tasks to CSV, Export to PowerPoint, Export as Image, Export Milestones (iCal), Print / Save as PDF, Set Baseline, Copy Link, Edit Project, Archive Project, and Send to Recycle Bin. In Portfolio view, the same ⋯ menu contains the Excel, CSV, PowerPoint, image (PNG) and Print / Save as PDF exports for the portfolio.
+The three-dot menu in the top-right of the toolbar contains all the less-common actions: Import Tasks, Export to Excel, Export Tasks to CSV, Export to HTML, Export to Markdown, Export as Image, Export Milestones (iCal), Print / Save as PDF, Set Baseline, Copy Link, Edit Project, Archive Project, and Send to Recycle Bin. In Portfolio view, the same ⋯ menu contains the Excel, CSV, HTML, Markdown, image (PNG) and Print / Save as PDF exports for the portfolio.
 
 **Archive projects you no longer actively manage**
 Rather than deleting a completed or cancelled project, use **Archive Project** to hide it from view. It stays in SharePoint and can be restored at any time via **Show archived projects** in the project selector. This is safer than deleting and keeps historical task data intact.
@@ -864,7 +857,7 @@ In Display Settings, set Color Coding to **By Health**. Every overdue task turns
 Health status checks whether your actual progress matches the time elapsed. A task that is 0% complete two weeks after its start date will show as At Risk even if the due date hasn't passed yet. Update % Complete regularly (the slider in the task panel or the Kanban card drag both work) to get an accurate health picture.
 
 **Turn off health badges before exporting for a cleaner image**
-If the health badges feel visually busy in an export or presentation, open **⚙ Options → Show / Hide** and toggle off **Health status badges** before exporting to PNG or PowerPoint.
+If the health badges feel visually busy in an export or presentation, open **⚙ Options → Show / Hide** and toggle off **Health status badges** before exporting to PNG.
 
 **Use the Filter Bar to focus a large project**
 On projects with 50+ tasks, use the Filter Bar (third toolbar row) to narrow down to what matters. Filter by Assignee before a one-on-one, by Phase during a sprint review, or by Due → Overdue for your daily triage. The filter state persists as you switch between Gantt, List, Kanban, and Dashboard views.

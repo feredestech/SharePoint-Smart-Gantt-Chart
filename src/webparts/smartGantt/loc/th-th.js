@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ ตัวเลือก',
     Toolbar_MoreOptionsTitle: 'ตัวเลือกเพิ่มเติม',
     Toolbar_ExportToExcel: '📊 ส่งออกไปยัง Excel',
-    Toolbar_ExportToPowerPoint: '📑 ส่งออกไปยัง PowerPoint',
+    Toolbar_ExportHtml: '📑 ส่งออกไปยัง HTML',
+    Toolbar_ExportMarkdown: '📑 ส่งออกไปยัง Markdown',
     Toolbar_ScrollToTodayTitle: 'เลื่อนไปยังวันนี้',
     Toolbar_TodayButton: '◉ วันนี้',
     Toolbar_ImportTasks: '📥 นำเข้างาน…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'ไม่สามารถบันทึกงานได้: {message}',
     SmartGantt_CouldNotDeleteTask: 'ไม่สามารถลบงานได้: {message}',
     SmartGantt_ImageExportFailed: 'ส่งออกรูปภาพไม่สำเร็จ: {message}',
-    SmartGantt_PowerPointExportFailed: 'ส่งออกไปยัง PowerPoint ไม่สำเร็จ: {message}',
+    SmartGantt_ReportExportFailed: 'ส่งออกไปยัง {format} ไม่สำเร็จ: {message}',
     SmartGantt_PortfolioExportFailed: 'ส่งออกพอร์ตโฟลิโอไม่สำเร็จ: {message}',
     SmartGantt_CouldNotUpdateTask: 'ไม่สามารถอัปเดตงานได้: {message}',
 

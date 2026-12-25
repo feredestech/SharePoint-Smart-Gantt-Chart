@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ 옵션',
     Toolbar_MoreOptionsTitle: '추가 옵션',
     Toolbar_ExportToExcel: '📊 Excel로 내보내기',
-    Toolbar_ExportToPowerPoint: '📑 PowerPoint로 내보내기',
+    Toolbar_ExportHtml: '📑 HTML로 내보내기',
+    Toolbar_ExportMarkdown: '📑 Markdown로 내보내기',
     Toolbar_ScrollToTodayTitle: '오늘로 이동',
     Toolbar_TodayButton: '◉ 오늘',
     Toolbar_ImportTasks: '📥 작업 가져오기…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: '작업을 저장할 수 없습니다: {message}',
     SmartGantt_CouldNotDeleteTask: '작업을 삭제할 수 없습니다: {message}',
     SmartGantt_ImageExportFailed: '이미지 내보내기에 실패했습니다: {message}',
-    SmartGantt_PowerPointExportFailed: 'PowerPoint 내보내기에 실패했습니다: {message}',
+    SmartGantt_ReportExportFailed: '{format} 내보내기에 실패했습니다: {message}',
     SmartGantt_PortfolioExportFailed: '포트폴리오 내보내기에 실패했습니다: {message}',
     SmartGantt_CouldNotUpdateTask: '작업을 업데이트할 수 없습니다: {message}',
 

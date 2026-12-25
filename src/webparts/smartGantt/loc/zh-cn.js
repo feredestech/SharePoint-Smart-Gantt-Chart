@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ 选项',
     Toolbar_MoreOptionsTitle: '更多选项',
     Toolbar_ExportToExcel: '📊 导出到 Excel',
-    Toolbar_ExportToPowerPoint: '📑 导出到 PowerPoint',
+    Toolbar_ExportHtml: '📑 导出到 HTML',
+    Toolbar_ExportMarkdown: '📑 导出到 Markdown',
     Toolbar_ScrollToTodayTitle: '滚动到今天',
     Toolbar_TodayButton: '◉ 今天',
     Toolbar_ImportTasks: '📥 导入任务…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: '无法保存该任务：{message}',
     SmartGantt_CouldNotDeleteTask: '无法删除该任务：{message}',
     SmartGantt_ImageExportFailed: '图片导出失败：{message}',
-    SmartGantt_PowerPointExportFailed: 'PowerPoint 导出失败：{message}',
+    SmartGantt_ReportExportFailed: '{format} 导出失败：{message}',
     SmartGantt_PortfolioExportFailed: '项目组合导出失败：{message}',
     SmartGantt_CouldNotUpdateTask: '无法更新该任务：{message}',
 

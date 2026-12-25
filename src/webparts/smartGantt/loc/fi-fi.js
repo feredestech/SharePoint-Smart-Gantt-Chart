@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Asetukset',
     Toolbar_MoreOptionsTitle: 'Lisää asetuksia',
     Toolbar_ExportToExcel: '📊 Vie Exceliin',
-    Toolbar_ExportToPowerPoint: '📑 Vie PowerPointiin',
+    Toolbar_ExportHtml: '📑 Vie HTMLiin',
+    Toolbar_ExportMarkdown: '📑 Vie Markdowniin',
     Toolbar_ScrollToTodayTitle: 'Vieritä tähän päivään',
     Toolbar_TodayButton: '◉ Tänään',
     Toolbar_ImportTasks: '📥 Tuo tehtäviä…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Tehtävää ei voitu tallentaa: {message}',
     SmartGantt_CouldNotDeleteTask: 'Tehtävää ei voitu poistaa: {message}',
     SmartGantt_ImageExportFailed: 'Kuvana vieminen epäonnistui: {message}',
-    SmartGantt_PowerPointExportFailed: 'PowerPoint-vienti epäonnistui: {message}',
+    SmartGantt_ReportExportFailed: '{format}-vienti epäonnistui: {message}',
     SmartGantt_PortfolioExportFailed: 'Salkun vienti epäonnistui: {message}',
     SmartGantt_CouldNotUpdateTask: 'Tehtävää ei voitu päivittää: {message}',
 
