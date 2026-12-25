@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Alternativer',
     Toolbar_MoreOptionsTitle: 'Flere alternativer',
     Toolbar_ExportToExcel: '📊 Eksporter til Excel',
-    Toolbar_ExportToPowerPoint: '📑 Eksporter til PowerPoint',
+    Toolbar_ExportHtml: '📑 Eksporter til HTML',
+    Toolbar_ExportMarkdown: '📑 Eksporter til Markdown',
     Toolbar_ScrollToTodayTitle: 'Gå til i dag',
     Toolbar_TodayButton: '◉ I dag',
     Toolbar_ImportTasks: '📥 Importer oppgaver…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Kunne ikke lagre oppgaven: {message}',
     SmartGantt_CouldNotDeleteTask: 'Kunne ikke slette oppgaven: {message}',
     SmartGantt_ImageExportFailed: 'Bildeeksport mislyktes: {message}',
-    SmartGantt_PowerPointExportFailed: 'PowerPoint-eksport mislyktes: {message}',
+    SmartGantt_ReportExportFailed: '{format}-eksport mislyktes: {message}',
     SmartGantt_PortfolioExportFailed: 'Porteføljeeksport mislyktes: {message}',
     SmartGantt_CouldNotUpdateTask: 'Kunne ikke oppdatere oppgaven: {message}',
 

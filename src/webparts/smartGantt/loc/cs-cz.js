@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Možnosti',
     Toolbar_MoreOptionsTitle: 'Další možnosti',
     Toolbar_ExportToExcel: '📊 Exportovat do Excelu',
-    Toolbar_ExportToPowerPoint: '📑 Exportovat do PowerPointu',
+    Toolbar_ExportHtml: '📑 Exportovat do HTMLu',
+    Toolbar_ExportMarkdown: '📑 Exportovat do Markdownu',
     Toolbar_ScrollToTodayTitle: 'Přejít na dnešek',
     Toolbar_TodayButton: '◉ Dnes',
     Toolbar_ImportTasks: '📥 Importovat úkoly…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Úkol se nepodařilo uložit: {message}',
     SmartGantt_CouldNotDeleteTask: 'Úkol se nepodařilo smazat: {message}',
     SmartGantt_ImageExportFailed: 'Export obrázku se nezdařil: {message}',
-    SmartGantt_PowerPointExportFailed: 'Export do PowerPointu se nezdařil: {message}',
+    SmartGantt_ReportExportFailed: 'Export do {format}u se nezdařil: {message}',
     SmartGantt_PortfolioExportFailed: 'Export portfolia se nezdařil: {message}',
     SmartGantt_CouldNotUpdateTask: 'Úkol se nepodařilo aktualizovat: {message}',
 

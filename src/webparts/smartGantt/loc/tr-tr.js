@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Seçenekler',
     Toolbar_MoreOptionsTitle: 'Diğer seçenekler',
     Toolbar_ExportToExcel: '📊 Excel\'e Aktar',
-    Toolbar_ExportToPowerPoint: '📑 PowerPoint\'e Aktar',
+    Toolbar_ExportHtml: '📑 HTML\'e Aktar',
+    Toolbar_ExportMarkdown: '📑 Markdown\'e Aktar',
     Toolbar_ScrollToTodayTitle: 'Bugüne kaydır',
     Toolbar_TodayButton: '◉ Bugün',
     Toolbar_ImportTasks: '📥 Görevleri İçe Aktar…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Görev kaydedilemedi: {message}',
     SmartGantt_CouldNotDeleteTask: 'Görev silinemedi: {message}',
     SmartGantt_ImageExportFailed: 'Resim dışa aktarma başarısız oldu: {message}',
-    SmartGantt_PowerPointExportFailed: 'PowerPoint dışa aktarma başarısız oldu: {message}',
+    SmartGantt_ReportExportFailed: '{format} dışa aktarma başarısız oldu: {message}',
     SmartGantt_PortfolioExportFailed: 'Portföy dışa aktarma başarısız oldu: {message}',
     SmartGantt_CouldNotUpdateTask: 'Görev güncellenemedi: {message}',
 

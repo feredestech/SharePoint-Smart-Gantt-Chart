@@ -8,9 +8,10 @@ import {
 
 import { SharePointService, isConflictError } from '../services/SharePointService';
 import {
-  exportTasksToExcel, renderGanttSVG, downloadPNG, exportToPowerPoint,
-  exportPortfolioToExcel, exportPortfolioToPowerPoint, renderPortfolioTimelineSVG, printSvg, exportTasksCsv, exportMilestonesIcs,
+  exportTasksToExcel, renderGanttSVG, downloadPNG, exportProjectReport,
+  exportPortfolioToExcel, exportPortfolioReport, renderPortfolioTimelineSVG, printSvg, exportTasksCsv, exportMilestonesIcs,
 } from '../services/ExportService';
+import type { ReportFormat } from '../services/TextReportService';
 import {
   IProject, ITask, IProjectTaskStats, ViewMode, ZoomLevel, TaskStatus,
   IGanttDisplaySettings, DEFAULT_GANTT_SETTINGS, ITaskFilter, EMPTY_TASK_FILTER, isFilterActive,
@@ -1003,14 +1004,14 @@ export default class SmartGantt extends React.Component<ISmartGanttProps, ISmart
     this.setState({ taskFilter: f });
   };
 
-  private _handleExportPowerPoint = async (): Promise<void> => {
-    const { selectedProject, tasks, ganttSettings } = this.state;
+  private _handleExportReport = (format: ReportFormat): void => {
+    const { selectedProject, tasks } = this.state;
     if (!selectedProject) return;
     try {
-      await exportToPowerPoint(selectedProject, tasks, ganttSettings);
+      exportProjectReport(selectedProject, tasks, format);
     } catch (err) {
       this.setState({
-        saveError: formatString(strings.SmartGantt_PowerPointExportFailed, { message: this._errMessage(err, 'unknown error') }),
+        saveError: formatString(strings.SmartGantt_ReportExportFailed, { format: format === 'html' ? 'HTML' : 'Markdown', message: this._errMessage(err, 'unknown error') }),
       });
     }
   };
@@ -1019,9 +1020,9 @@ export default class SmartGantt extends React.Component<ISmartGanttProps, ISmart
     exportPortfolioToExcel(this.state.projects.filter(p => !p.isArchived), this.state.portfolioStats);
   };
 
-  private _handlePortfolioExportPowerPoint = async (): Promise<void> => {
+  private _handlePortfolioExportReport = (format: ReportFormat): void => {
     try {
-      await exportPortfolioToPowerPoint(this.state.projects.filter(p => !p.isArchived), this.state.portfolioStats);
+      exportPortfolioReport(this.state.projects.filter(p => !p.isArchived), this.state.portfolioStats, format);
     } catch (err) {
       this.setState({
         saveError: formatString(strings.SmartGantt_PortfolioExportFailed, { message: this._errMessage(err, 'unknown error') }),
@@ -1267,7 +1268,7 @@ export default class SmartGantt extends React.Component<ISmartGanttProps, ISmart
           onImportAsProject={this._handleShowImportAsProject}
           onExportExcel={this._handleExportExcel}
           onExportImage={this._handleExportImage}
-          onExportPowerPoint={this._handleExportPowerPoint}
+          onExportReport={this._handleExportReport}
           onExportCsv={this._handleExportCsv}
           onExportIcs={this._handleExportIcs}
           onPrint={this._handlePrint}
@@ -1279,7 +1280,7 @@ export default class SmartGantt extends React.Component<ISmartGanttProps, ISmart
           canUndo={canUndo}
           canRedo={canRedo}
           onPortfolioExportExcel={this._handlePortfolioExportExcel}
-          onPortfolioExportPowerPoint={this._handlePortfolioExportPowerPoint}
+          onPortfolioExportReport={this._handlePortfolioExportReport}
           onPortfolioExportImage={this._handlePortfolioExportImage}
           onPortfolioPrint={this._handlePortfolioPrint}
           onOpenSettings={this._handleToggleGanttSettings}

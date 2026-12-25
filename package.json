@@ -26,7 +26,6 @@
     "@pnp/core": "3.26.0",
     "@pnp/sp": "3.26.0",
     "date-fns": "2.30.0",
-    "pptxgenjs": "^4.0.1",
     "react": "17.0.1",
     "react-dom": "17.0.1",
     "tslib": "2.3.1",
@@ -46,5 +45,10 @@
     "gulp": "4.0.2",
     "playwright": "^1.60.0",
     "puppeteer-core": "^24.43.1"
+  },
+  "overrides": {
+    "ajv@8": {
+      "fast-uri": "3.1.9"
+    }
   }
 }

@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Opcje',
     Toolbar_MoreOptionsTitle: 'Więcej opcji',
     Toolbar_ExportToExcel: '📊 Eksportuj do programu Excel',
-    Toolbar_ExportToPowerPoint: '📑 Eksportuj do programu PowerPoint',
+    Toolbar_ExportHtml: '📑 Eksportuj do formatu HTML',
+    Toolbar_ExportMarkdown: '📑 Eksportuj do formatu Markdown',
     Toolbar_ScrollToTodayTitle: 'Przejdź do dzisiaj',
     Toolbar_TodayButton: '◉ Dzisiaj',
     Toolbar_ImportTasks: '📥 Importuj zadania…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Nie można zapisać zadania: {message}',
     SmartGantt_CouldNotDeleteTask: 'Nie można usunąć zadania: {message}',
     SmartGantt_ImageExportFailed: 'Eksport obrazu nie powiódł się: {message}',
-    SmartGantt_PowerPointExportFailed: 'Eksport do programu PowerPoint nie powiódł się: {message}',
+    SmartGantt_ReportExportFailed: 'Eksport do formatu {format} nie powiódł się: {message}',
     SmartGantt_PortfolioExportFailed: 'Eksport portfela nie powiódł się: {message}',
     SmartGantt_CouldNotUpdateTask: 'Nie można zaktualizować zadania: {message}',
 

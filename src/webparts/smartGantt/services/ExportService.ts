@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import PptxGenJS from 'pptxgenjs';
+import { ReportFormat, renderProjectReport, renderPortfolioReport } from './TextReportService';
 import {
   addDays, differenceInCalendarDays, endOfMonth, format,
   isWeekend, startOfMonth, startOfWeek, addWeeks, addMonths, max, min, getISOWeek,
@@ -12,12 +12,12 @@ import {
 import { getProjectStatusLabel } from '../utils/taskDisplayUtils';
 import { computeTaskHealth, healthColor, healthLabel } from '../utils/healthUtils';
 import { serializeDependencies } from '../utils/dependencyUtils';
-import { parseDateOnly, todayLocalMidnight, dateToDateOnlyString as dateOnlyString, formatDisplayDate, formatDataDateOnly } from '../utils/dateUtils';
+import { parseDateOnly, todayLocalMidnight, dateToDateOnlyString as dateOnlyString, formatDataDateOnly } from '../utils/dateUtils';
 import { formatFullDate, formatShortDate } from '../utils/dateFormat';
 import { formatString } from '../components/localeUtils';
 import {
-  ISlideGeometry, TimelineGroupBy, buildTimelineRows, computeAxis, axisPercent, groupTimelineRows, layoutSlideRows,
-  monthLabelStep, planMonthLabels, slideX,
+  TimelineGroupBy, buildTimelineRows, computeAxis, axisPercent, groupTimelineRows,
+  monthLabelStep, planMonthLabels,
 } from '../utils/portfolioTimeline';
 
 // Strip characters that are invalid in file names (project titles can contain
@@ -27,7 +27,7 @@ function safeFileName(name: string): string {
 }
 
 // Colors come from user-editable data (project/task color fields) and end up
-// inside SVG markup and PowerPoint XML, so never interpolate them raw.
+// inside SVG markup, so never interpolate them raw.
 // Accepts #rgb / #rgba / #rrggbb / #rrggbbaa and CSS named colors; anything
 // else (including markup) falls back. Always returns lowercase '#rrggbb' (alpha
 // dropped) so callers can append their own alpha suffix.
@@ -138,13 +138,6 @@ function escXml(s: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-}
-
-// Created/Modified are real timestamps — parse directly, not as date-only.
-function parseTimestamp(s: string): Date | null {
-  if (!s) return null;
-  const d = new Date(s);
-  return isNaN(d.getTime()) ? null : d;
 }
 
 interface IVisibleRow { type: 'task' | 'phase'; task?: ITask; phase?: string; }
@@ -483,14 +476,14 @@ export function downloadPNG(svgString: string, filename: string, scale: number =
   }));
 }
 
-// ─── PowerPoint export ────────────────────────────────────────────────────────
+// ─── SVG rasterization ────────────────────────────────────────────────────────
 
 // Browsers cap canvas dimensions around 16,384px (varies by browser/GPU); a
 // multi-year project at the default scale can exceed that (e.g. ~2,900 days
 // x 3px x 2 scale ~= 17,400px), silently producing a null/blank image.
 const MAX_CANVAS_DIMENSION = 16000;
 
-// Shared SVG→canvas helper used by downloadPNG and the PowerPoint export.
+// SVG→canvas helper used by downloadPNG.
 function svgToCanvas(svgString: string, scale: number): Promise<HTMLCanvasElement> {
   return new Promise((resolve, reject) => {
     const blob = new Blob([svgString], { type: 'image/svg+xml' });
@@ -522,423 +515,10 @@ function svgToCanvas(svgString: string, scale: number): Promise<HTMLCanvasElemen
   });
 }
 
-// PowerPoint wants 'RRGGBB' with no '#'; validated so a stray value can't corrupt the XML.
-function hex(color: string): string {
-  return safeColor(color).slice(1).toUpperCase();
-}
-
-export async function exportToPowerPoint(
-  project: IProject,
-  tasks: ITask[],
-  settings: IGanttDisplaySettings
-): Promise<void> {
-  const today = new Date();
-  const fmt = (d: string): string => formatDisplayDate(d);
-  const projectColor = hex(project.color);
-
-  const ganttCanvas = await svgToCanvas(renderGanttSVG(project, tasks, settings), 2);
-  const ganttDataUrl = ganttCanvas.toDataURL('image/png');
-
-  // Compute summary stats
-  const totalCount = tasks.length;
-  const byStatus: Record<string, number> = {
-    'Not Started': 0, 'In Progress': 0, 'Completed': 0, 'On Hold': 0, 'Cancelled': 0,
-  };
-  tasks.forEach(t => { if (byStatus[t.status] !== undefined) byStatus[t.status]++; });
-  const overallPct = totalCount > 0
-    ? Math.round(tasks.reduce((s, t) => s + t.percentComplete, 0) / totalCount)
-    : 0;
-
-  const pptx = new PptxGenJS();
-  pptx.layout = 'LAYOUT_WIDE'; // 13.33" × 7.5"
-
-  // ── Slide 1: Cover ─────────────────────────────────────────────────────────
-  const cover = pptx.addSlide();
-  cover.background = { color: projectColor };
-
-  // White lower panel
-  cover.addShape(pptx.ShapeType.rect, {
-    x: 0, y: 4.6, w: 13.33, h: 2.9,
-    fill: { color: 'FFFFFF' },
-    line: { color: 'FFFFFF', width: 0 },
-  });
-
-  cover.addText(strings.Export_ProjectReportLabel, {
-    x: 0.65, y: 0.9, w: 12, h: 0.45,
-    fontSize: 11,
-    color: 'FFFFFF',
-    charSpacing: 3,
-    transparency: 30,
-  });
-
-  cover.addText(project.title, {
-    x: 0.65, y: 1.35, w: 12, h: 1.6,
-    fontSize: 42,
-    color: 'FFFFFF',
-    bold: true,
-  });
-
-  cover.addText(formatString(strings.Export_StatusLine, { status: project.status }), {
-    x: 0.65, y: 3.1, w: 6, h: 0.45,
-    fontSize: 16,
-    color: 'FFFFFF',
-    transparency: 15,
-  });
-
-  const dateRange = (project.startDate || project.dueDate)
-    ? `${fmt(project.startDate)}${strings.Export_DateRangeSeparator}${fmt(project.dueDate)}`
-    : '';
-  if (dateRange) {
-    cover.addText(dateRange, {
-      x: 0.65, y: 3.6, w: 10, h: 0.4,
-      fontSize: 14,
-      color: 'FFFFFF',
-      transparency: 30,
-    });
-  }
-
-  if (project.description) {
-    cover.addText(project.description, {
-      x: 0.65, y: 4.75, w: 12, h: 1.0,
-      fontSize: 13,
-      color: '323130',
-    });
-  }
-
-  if (project.projectManager) {
-    cover.addText(formatString(strings.Export_ProjectManagerLine, { name: project.projectManager }), {
-      x: 0.65, y: 5.8, w: 8, h: 0.35,
-      fontSize: 12,
-      color: '605E5C',
-    });
-  }
-
-  cover.addText(formatString(strings.Export_GeneratedDateLine, { date: format(today, 'MMMM d, yyyy') }), {
-    x: 0, y: 7.15, w: 13.15, h: 0.3,
-    fontSize: 10,
-    color: '605E5C',
-    align: 'right',
-  });
-
-  // ── Slide 2: Project Summary ───────────────────────────────────────────────
-  const summary = pptx.addSlide();
-  summary.background = { color: 'FFFFFF' };
-
-  // Header bar
-  summary.addShape(pptx.ShapeType.rect, {
-    x: 0, y: 0, w: 13.33, h: 0.85,
-    fill: { color: projectColor },
-    line: { color: projectColor, width: 0 },
-  });
-  summary.addText(strings.Export_ProjectSummaryTitle, {
-    x: 0.4, y: 0, w: 9, h: 0.85,
-    fontSize: 22, color: 'FFFFFF', bold: true, valign: 'middle',
-  });
-  summary.addText(project.title, {
-    x: 0, y: 0, w: 13.0, h: 0.85,
-    fontSize: 13, color: 'FFFFFF', align: 'right', valign: 'middle', transparency: 35,
-  });
-
-  // Stat boxes
-  const statItems = [
-    { label: strings.Export_StatTotalTasks,  value: totalCount,                   bg: 'F3F2F1', fg: '323130' },
-    { label: strings.Export_StatCompleted,   value: byStatus['Completed'],        bg: 'F1FAF1', fg: '107C10' },
-    { label: strings.Export_StatInProgress,  value: byStatus['In Progress'],      bg: 'EFF6FC', fg: '0078D4' },
-    { label: strings.Export_StatOnHold,      value: byStatus['On Hold'],          bg: 'FFF4EC', fg: 'CA5010' },
-    { label: strings.Export_StatNotStarted,  value: byStatus['Not Started'],      bg: 'F3F2F1', fg: '605E5C' },
-  ];
-
-  const BOX_W = 2.3; const BOX_H = 1.4; const BOX_Y = 1.1; const GAP = 0.165;
-  const BOX_START = (13.33 - (statItems.length * BOX_W + (statItems.length - 1) * GAP)) / 2;
-
-  statItems.forEach((item, i) => {
-    const x = BOX_START + i * (BOX_W + GAP);
-    summary.addShape(pptx.ShapeType.rect, {
-      x, y: BOX_Y, w: BOX_W, h: BOX_H,
-      fill: { color: item.bg },
-      line: { color: 'EDEBE9', width: 1 },
-      rectRadius: 0.05,
-    });
-    summary.addText(String(item.value), {
-      x, y: BOX_Y + 0.08, w: BOX_W, h: 0.82,
-      fontSize: 34, color: item.fg, bold: true, align: 'center', valign: 'middle',
-    });
-    summary.addText(item.label, {
-      x, y: BOX_Y + 0.95, w: BOX_W, h: 0.38,
-      fontSize: 11, color: '605E5C', align: 'center',
-    });
-  });
-
-  // Overall progress bar
-  const BAR_Y = 2.85;
-  const overallProgressPercentText = formatString(strings.Export_OverallProgressPercent, { percent: overallPct });
-  summary.addText(`${strings.Export_OverallProgressLine}: ${overallProgressPercentText}`, {
-    x: 0.5, y: BAR_Y, w: 8, h: 0.35,
-    fontSize: 13, bold: true, color: '323130',
-  });
-  summary.addShape(pptx.ShapeType.rect, {
-    x: 0.5, y: BAR_Y + 0.42, w: 12.33, h: 0.38,
-    fill: { color: 'EDEBE9' }, line: { color: 'EDEBE9', width: 0 },
-  });
-  if (overallPct > 0) {
-    summary.addShape(pptx.ShapeType.rect, {
-      x: 0.5, y: BAR_Y + 0.42, w: 12.33 * overallPct / 100, h: 0.38,
-      fill: { color: projectColor }, line: { color: projectColor, width: 0 },
-    });
-  }
-  summary.addText(overallProgressPercentText, {
-    x: 12.85, y: BAR_Y, w: 0.8, h: 0.35,
-    fontSize: 13, bold: true, color: projectColor, align: 'right',
-  });
-
-  // Status breakdown (two columns)
-  const TBL_Y = 3.75;
-  summary.addText(strings.Export_StatusBreakdownTitle, {
-    x: 0.5, y: TBL_Y, w: 6, h: 0.35,
-    fontSize: 12, bold: true, color: '323130',
-  });
-
-  const statusRows = (
-    ['Completed', 'In Progress', 'Not Started', 'On Hold', 'Cancelled'] as const
-  ).map(label => ({ label, dotColor: hex(STATUS_COLORS[label]) }));
-
-  statusRows.forEach((s, i) => {
-    const col = Math.floor(i / 3);
-    const row = i % 3;
-    const cx = 0.5 + col * 6.2;
-    const cy = TBL_Y + 0.45 + row * 0.45;
-    const cnt = byStatus[s.label] ?? 0;
-    const pct = totalCount > 0 ? Math.round(cnt / totalCount * 100) : 0;
-
-    summary.addShape(pptx.ShapeType.ellipse, {
-      x: cx, y: cy + 0.06, w: 0.2, h: 0.2,
-      fill: { color: s.dotColor }, line: { color: s.dotColor, width: 0 },
-    });
-    summary.addText(formatString(strings.Export_StatusBreakdownRow, { status: s.label, count: cnt, percent: pct }), {
-      x: cx + 0.28, y: cy, w: 5.6, h: 0.36,
-      fontSize: 12, color: '323130',
-    });
-  });
-
-  // ── Slide 3: Gantt Timeline ────────────────────────────────────────────────
-  const gantt = pptx.addSlide();
-  gantt.background = { color: 'FFFFFF' };
-
-  gantt.addShape(pptx.ShapeType.rect, {
-    x: 0, y: 0, w: 13.33, h: 0.85,
-    fill: { color: projectColor },
-    line: { color: projectColor, width: 0 },
-  });
-  gantt.addText(strings.Export_GanttTimelineTitle, {
-    x: 0.4, y: 0, w: 9, h: 0.85,
-    fontSize: 22, color: 'FFFFFF', bold: true, valign: 'middle',
-  });
-  gantt.addText(project.title, {
-    x: 0, y: 0, w: 13.0, h: 0.85,
-    fontSize: 13, color: 'FFFFFF', align: 'right', valign: 'middle', transparency: 35,
-  });
-
-  if (ganttDataUrl && ganttCanvas.width > 0 && ganttCanvas.height > 0) {
-    // Fit inside the slide area keeping the chart's aspect ratio, centered. (PptxGenJS's own
-    // "contain" sizing assumes the given w/h is the image's native shape, so passing the
-    // box there stretched the chart to fill it.)
-    const BOX = { x: 0.1, y: 0.95, w: 13.13, h: 6.45 };
-    const fit = Math.min(BOX.w / ganttCanvas.width, BOX.h / ganttCanvas.height);
-    const iw = ganttCanvas.width * fit;
-    const ih = ganttCanvas.height * fit;
-    gantt.addImage({
-      data: ganttDataUrl,
-      x: BOX.x + (BOX.w - iw) / 2,
-      y: BOX.y + (BOX.h - ih) / 2,
-      w: iw,
-      h: ih,
-    });
-  }
-
-  // ── Slide 4: Summary & Recent Activity ────────────────────────────────────
-  const activity = pptx.addSlide();
-  activity.background = { color: 'FFFFFF' };
-
-  // Header bar
-  activity.addShape(pptx.ShapeType.rect, {
-    x: 0, y: 0, w: 13.33, h: 0.85,
-    fill: { color: projectColor }, line: { color: projectColor, width: 0 },
-  });
-  activity.addText(strings.Export_SummaryRecentActivityTitle, {
-    x: 0.4, y: 0, w: 9, h: 0.85,
-    fontSize: 22, color: 'FFFFFF', bold: true, valign: 'middle',
-  });
-  activity.addText(project.title, {
-    x: 0, y: 0, w: 13.0, h: 0.85,
-    fontSize: 13, color: 'FFFFFF', align: 'right', valign: 'middle', transparency: 35,
-  });
-
-  // Vertical divider
-  activity.addShape(pptx.ShapeType.rect, {
-    x: 6.58, y: 0.95, w: 0.02, h: 6.4,
-    fill: { color: 'EDEBE9' }, line: { color: 'EDEBE9', width: 0 },
-  });
-
-  // ── LEFT column: Project Overview ──────────────────────────────────────────
-  const LX = 0.5; const LW = 5.85;
-
-  activity.addText(strings.Export_ProjectOverviewLabel, {
-    x: LX, y: 1.05, w: LW, h: 0.3,
-    fontSize: 10, bold: true, color: '605E5C', charSpacing: 1.5,
-  });
-
-  if (project.description) {
-    activity.addText(project.description, {
-      x: LX, y: 1.45, w: LW, h: 2.0,
-      fontSize: 13, color: '323130',
-    });
-  }
-
-  const detailStartY = project.description ? 3.65 : 1.45;
-  const details: { label: string; value: string }[] = [
-    { label: strings.Export_DetailStatusLabel, value: project.status },
-    ...(project.startDate ? [{ label: strings.Export_DetailStartDateLabel, value: fmt(project.startDate) }] : []),
-    ...(project.dueDate   ? [{ label: strings.Export_DetailDueDateLabel,   value: fmt(project.dueDate)   }] : []),
-    ...(project.projectManager ? [{ label: strings.Export_DetailProjectManagerLabel, value: project.projectManager }] : []),
-  ];
-
-  details.forEach((d, i) => {
-    const dy = detailStartY + i * 0.47;
-    activity.addText(`${d.label}:`, {
-      x: LX, y: dy, w: 1.9, h: 0.36,
-      fontSize: 12, bold: true, color: '323130',
-    });
-    activity.addText(d.value, {
-      x: LX + 1.95, y: dy, w: LW - 1.95, h: 0.36,
-      fontSize: 12, color: '605E5C',
-    });
-  });
-
-  // ── RIGHT column: Past 7 Days ──────────────────────────────────────────────
-  const RX = 6.75; const RW = 6.3;
-
-  activity.addText(strings.Export_Past7DaysLabel, {
-    x: RX, y: 1.05, w: RW, h: 0.3,
-    fontSize: 10, bold: true, color: '605E5C', charSpacing: 1.5,
-  });
-
-  const weekAgo = addDays(today, -7);
-  const recentTasks = tasks.filter(t => {
-    const mod = parseTimestamp(t.modified);
-    return mod !== null && mod >= weekAgo;
-  });
-
-  const completedThisWeek = recentTasks.filter(t => t.status === 'Completed');
-  const updatedThisWeek   = recentTasks.filter(t => t.status !== 'Completed');
-
-  let ry = 1.45;
-  const MAX_PER_SECTION = 4;
-
-  if (recentTasks.length === 0) {
-    activity.addText(strings.Export_NoActivityMessage, {
-      x: RX, y: ry, w: RW, h: 0.4,
-      fontSize: 12, color: '8A8886', italic: true,
-    });
-  } else {
-    if (completedThisWeek.length > 0) {
-      // Section header chip
-      activity.addShape(pptx.ShapeType.rect, {
-        x: RX, y: ry, w: RW, h: 0.33,
-        fill: { color: 'F1FAF1' }, line: { color: 'C8E6C9', width: 1 }, rectRadius: 0.03,
-      });
-      activity.addText(formatString(strings.Export_CompletedThisWeekHeader, { count: completedThisWeek.length }), {
-        x: RX + 0.15, y: ry, w: RW - 0.3, h: 0.33,
-        fontSize: 11, bold: true, color: '107C10', valign: 'middle',
-      });
-      ry += 0.4;
-
-      completedThisWeek.slice(0, MAX_PER_SECTION).forEach(t => {
-        const created = parseTimestamp(t.created);
-        const isNew = created !== null && created >= weekAgo;
-        const titleRuns = isNew
-          ? [{ text: strings.Export_NewBadge, options: { color: '107C10', bold: true, fontSize: 9 } },
-             { text: t.title, options: { color: '323130', fontSize: 12 } }]
-          : [{ text: t.title, options: { color: '323130', fontSize: 12 } }];
-
-        activity.addShape(pptx.ShapeType.ellipse, {
-          x: RX + 0.1, y: ry + 0.1, w: 0.15, h: 0.15,
-          fill: { color: '107C10' }, line: { color: '107C10', width: 0 },
-        });
-        activity.addText(titleRuns, {
-          x: RX + 0.34, y: ry, w: RW - 0.34, h: 0.26, valign: 'middle',
-        });
-        activity.addText(formatString(strings.Export_CompletedPercentLine, { percent: t.percentComplete }), {
-          x: RX + 0.34, y: ry + 0.27, w: RW - 0.34, h: 0.18,
-          fontSize: 9, color: '8A8886',
-        });
-        ry += 0.46;
-      });
-
-      if (completedThisWeek.length > MAX_PER_SECTION) {
-        activity.addText(formatString(strings.Export_MoreItemsSuffix, { count: completedThisWeek.length - MAX_PER_SECTION }), {
-          x: RX + 0.34, y: ry, w: RW, h: 0.3,
-          fontSize: 11, color: '8A8886', italic: true,
-        });
-        ry += 0.32;
-      }
-      ry += 0.15;
-    }
-
-    if (updatedThisWeek.length > 0) {
-      activity.addShape(pptx.ShapeType.rect, {
-        x: RX, y: ry, w: RW, h: 0.33,
-        fill: { color: 'EFF6FC' }, line: { color: 'BFDBF7', width: 1 }, rectRadius: 0.03,
-      });
-      activity.addText(`${strings.Export_InProgressUpdatedHeader}  (${updatedThisWeek.length})`, {
-        x: RX + 0.15, y: ry, w: RW - 0.3, h: 0.33,
-        fontSize: 11, bold: true, color: '0078D4', valign: 'middle',
-      });
-      ry += 0.4;
-
-      updatedThisWeek.slice(0, MAX_PER_SECTION).forEach(t => {
-        const created = parseTimestamp(t.created);
-        const isNew = created !== null && created >= weekAgo;
-        const dotColor = hex(STATUS_COLORS[t.status] || STATUS_COLORS['Not Started']);
-        const titleRuns = isNew
-          ? [{ text: 'NEW  ', options: { color: dotColor, bold: true, fontSize: 9 } },
-             { text: t.title, options: { color: '323130', fontSize: 12 } }]
-          : [{ text: t.title, options: { color: '323130', fontSize: 12 } }];
-
-        activity.addShape(pptx.ShapeType.ellipse, {
-          x: RX + 0.1, y: ry + 0.1, w: 0.15, h: 0.15,
-          fill: { color: dotColor }, line: { color: dotColor, width: 0 },
-        });
-        activity.addText(titleRuns, {
-          x: RX + 0.34, y: ry, w: RW - 0.34, h: 0.26, valign: 'middle',
-        });
-        activity.addText(formatString(strings.Export_StatusPercentLine, { status: t.status, percent: t.percentComplete }), {
-          x: RX + 0.34, y: ry + 0.27, w: RW - 0.34, h: 0.18,
-          fontSize: 9, color: '8A8886',
-        });
-        ry += 0.46;
-      });
-
-      if (updatedThisWeek.length > MAX_PER_SECTION) {
-        activity.addText(formatString(strings.Export_MoreItemsSuffix, { count: updatedThisWeek.length - MAX_PER_SECTION }), {
-          x: RX + 0.34, y: ry, w: RW, h: 0.3,
-          fontSize: 11, color: '8A8886', italic: true,
-        });
-      }
-    }
-  }
-
-  await pptx.writeFile({ fileName: formatString(strings.Export_ProjectReportFileName, { projectName: safeFileName(project.title) }) });
-}
-
 // ─── Portfolio exports ────────────────────────────────────────────────────────
 
 function portfolioHealthLabel(h: string): string {
   return healthLabel(h as Parameters<typeof healthLabel>[0]);
-}
-
-function portfolioHealthHex(h: string): string {
-  const map: Record<string, string> = { complete: '107C10', 'on-track': '0078D4', 'at-risk': 'CA5010', overdue: 'D13438' };
-  return map[h] ?? '323130';
 }
 
 const PORTFOLIO_HEADERS = [
@@ -993,236 +573,6 @@ export function exportPortfolioToExcel(
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, strings.Export_SheetNamePortfolio);
   XLSX.writeFile(wb, strings.Export_PortfolioSummaryFileName);
-}
-
-export async function exportPortfolioToPowerPoint(
-  projects: IProject[],
-  statsMap: Map<number, IProjectTaskStats> | null
-): Promise<void> {
-  const today = new Date();
-  const fmt = (d: string): string => formatDisplayDate(d);
-  const ACCENT = '0078D4';
-
-  // Aggregate health counts
-  const healthCounts = { 'on-track': 0, 'at-risk': 0, overdue: 0, complete: 0 };
-  if (statsMap) {
-    statsMap.forEach(s => { if (!s.statsError && s.health in healthCounts) healthCounts[s.health as keyof typeof healthCounts]++; });
-  }
-
-  const pptx = new PptxGenJS();
-  pptx.layout = 'LAYOUT_WIDE';
-
-  // ── Slide 1: Cover ─────────────────────────────────────────────────────────
-  const cover = pptx.addSlide();
-  cover.background = { color: ACCENT };
-
-  cover.addShape(pptx.ShapeType.rect, {
-    x: 0, y: 4.6, w: 13.33, h: 2.9,
-    fill: { color: 'FFFFFF' }, line: { color: 'FFFFFF', width: 0 },
-  });
-
-  cover.addText(strings.Export_PortfolioReportLabel, {
-    x: 0.65, y: 0.9, w: 12, h: 0.45,
-    fontSize: 11, color: 'FFFFFF', charSpacing: 3, transparency: 30,
-  });
-  cover.addText(strings.Export_PortfolioOverviewTitle, {
-    x: 0.65, y: 1.35, w: 12, h: 1.4,
-    fontSize: 42, color: 'FFFFFF', bold: true,
-  });
-  cover.addText(formatString(strings.Export_ProjectsCountLine, { count: projects.length }), {
-    x: 0.65, y: 3.0, w: 6, h: 0.45,
-    fontSize: 16, color: 'FFFFFF', transparency: 15,
-  });
-
-  // Health summary chips
-  const summaryParts: string[] = [];
-  if (healthCounts['on-track'])  summaryParts.push(formatString(strings.Export_HealthSummaryOnTrack, { count: healthCounts['on-track'] }));
-  if (healthCounts['at-risk'])   summaryParts.push(formatString(strings.Export_HealthSummaryAtRisk, { count: healthCounts['at-risk'] }));
-  if (healthCounts.overdue)      summaryParts.push(formatString(strings.Export_HealthSummaryOverdue, { count: healthCounts.overdue }));
-  if (summaryParts.length) {
-    cover.addText(summaryParts.join('  ·  '), {
-      x: 0.65, y: 3.5, w: 12, h: 0.4,
-      fontSize: 14, color: 'FFFFFF', transparency: 30,
-    });
-  }
-  cover.addText(formatString(strings.Export_GeneratedDateLine, { date: format(today, 'MMMM d, yyyy') }), {
-    x: 0, y: 7.15, w: 13.15, h: 0.3,
-    fontSize: 10, color: '605E5C', align: 'right',
-  });
-
-  // ── Slide 2+: Project Summary Table (paginated) ────────────────────────────
-  const COL_W = [3.0, 0.9, 1.0, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 1.35];
-  const HDR   = [
-    strings.Export_TableProject, strings.Export_TableStatus, strings.Export_TableHealth, strings.Export_TableTotal,
-    strings.Export_TableDone, strings.Export_TableActive, strings.Export_TableAtRisk, strings.Export_TableOverdue,
-    strings.Export_TablePctDone, strings.Export_TableDueDate,
-  ];
-
-  const hdrRow = HDR.map((h, _i) => ({
-    text: h,
-    options: {
-      bold: true, fontSize: 10, color: 'FFFFFF', align: 'center' as const,
-      fill: { color: ACCENT },
-      border: [{ type: 'solid' as const, pt: 1, color: '0065B3' }],
-      colspan: 1,
-    },
-  }));
-
-  const dataRows = projects.map(p => {
-    const s = statsMap?.get(p.id);
-    const ok = s && !s.statsError;
-    const hLabel = s ? (s.statsError ? strings.Export_UnavailableLabel : portfolioHealthLabel(s.health)) : '—';
-    const hHex   = ok ? portfolioHealthHex(s!.health) : '323130';
-    const rowBg  = 'FFFFFF';
-
-    const cell = (txt: string, opts: object = {}): object => ({
-      text: txt,
-      options: { fontSize: 10, color: '323130', align: 'center' as const, fill: { color: rowBg }, border: [{ type: 'solid' as const, pt: 1, color: 'EDEBE9' }], ...opts },
-    });
-
-    return [
-      cell(p.title, { align: 'left' as const, bold: true }),
-      cell(p.status),
-      cell(hLabel, { color: hHex, bold: true }),
-      cell(ok ? String(s!.totalTasks)    : '—'),
-      cell(ok ? String(s!.completedCount): '—', { color: '107C10' }),
-      cell(ok ? String(s!.inProgressCount):'—', { color: '0078D4' }),
-      cell(ok ? String(s!.atRiskCount)   : '—', { color: 'CA5010' }),
-      cell(ok ? String(s!.overdueCount)  : '—', { color: 'D13438' }),
-      cell(ok ? `${s!.overallPct}%`      : '—'),
-      cell(fmt(p.dueDate || (ok ? s!.latestDue : '') || '')),
-    ];
-  });
-
-  // A slide fits about 12 project rows plus the header row; longer lists
-  // continue on following slides (each repeats the header row) instead of
-  // shrinking rows until they overflow the slide.
-  const ROWS_PER_SLIDE = 12;
-  const pageCount = Math.max(1, Math.ceil(dataRows.length / ROWS_PER_SLIDE));
-  for (let page = 0; page < pageCount; page++) {
-    const table = pptx.addSlide();
-    table.background = { color: 'FFFFFF' };
-
-    table.addShape(pptx.ShapeType.rect, {
-      x: 0, y: 0, w: 13.33, h: 0.75,
-      fill: { color: ACCENT }, line: { color: ACCENT, width: 0 },
-    });
-    table.addText(pageCount > 1 ? `${strings.Export_ProjectsSummaryHeader} (${page + 1}/${pageCount})` : strings.Export_ProjectsSummaryHeader, {
-      x: 0.4, y: 0, w: 9, h: 0.75,
-      fontSize: 20, color: 'FFFFFF', bold: true, valign: 'middle',
-    });
-    table.addText(`${formatString(strings.Export_ProjectsCountLine, { count: projects.length })}  ·  ${formatFullDate(today)}`, {
-      x: 0, y: 0, w: 13.0, h: 0.75,
-      fontSize: 12, color: 'FFFFFF', align: 'right', valign: 'middle', transparency: 35,
-    });
-
-    const pageRows = dataRows.slice(page * ROWS_PER_SLIDE, (page + 1) * ROWS_PER_SLIDE);
-    table.addTable([hdrRow, ...pageRows] as Parameters<typeof table.addTable>[0], {
-      x: 0.15, y: 0.9,
-      w: 13.0,
-      colW: COL_W,
-      rowH: 0.42,
-      fontSize: 10,
-    });
-  }
-
-  addPortfolioTimelineSlides(pptx, projects, statsMap, ACCENT);
-
-  await pptx.writeFile({ fileName: strings.Export_PortfolioReportFileName });
-}
-
-/**
- * Adds the portfolio timeline slides (one shared date axis, paginated 12
- * projects per slide, same layout code as the on-screen view). Returns the
- * number of slides added (0 when no project has any dates).
- */
-export function addPortfolioTimelineSlides(
-  pptx: PptxGenJS,
-  projects: IProject[],
-  statsMap: Map<number, IProjectTaskStats> | null,
-  ACCENT: string
-): number {
-  const todayMidnight = todayLocalMidnight();
-  const tlRows = buildTimelineRows(projects, statsMap, todayMidnight);
-  const tlAxis = computeAxis(tlRows);
-  if (!tlAxis) return 0;
-  const TL_ROWS_PER_SLIDE = 12;
-  const geo: ISlideGeometry = { trackX: 3.5, trackW: 9.4, firstRowY: 1.45, rowH: 0.4 };
-  const hex = (c: string | undefined): string => (c && /^#[0-9a-fA-F]{6}$/.test(c) ? c.slice(1) : ACCENT);
-  const labelPlan = planMonthLabels(tlAxis.months, monthLabelStep(tlAxis.months.length, 'fit'));
-  const tlPages = Math.ceil(tlRows.length / TL_ROWS_PER_SLIDE);
-
-  for (let page = 0; page < tlPages; page++) {
-    const slide = pptx.addSlide();
-    slide.background = { color: 'FFFFFF' };
-    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.75, fill: { color: ACCENT }, line: { color: ACCENT, width: 0 } });
-    slide.addText(tlPages > 1 ? `${strings.Export_PortfolioTimelineHeader} (${page + 1}/${tlPages})` : strings.Export_PortfolioTimelineHeader, {
-      x: 0.4, y: 0, w: 9, h: 0.75, fontSize: 20, color: 'FFFFFF', bold: true, valign: 'middle',
-    });
-
-    const placed = layoutSlideRows(tlRows.slice(page * TL_ROWS_PER_SLIDE, (page + 1) * TL_ROWS_PER_SLIDE), tlAxis, geo);
-    const bottom = geo.firstRowY + Math.max(1, placed.length) * geo.rowH;
-
-    // Month gridlines + labels
-    tlAxis.months.forEach((m, i) => {
-      const x = slideX(tlAxis, geo, m.date);
-      slide.addShape(pptx.ShapeType.rect, { x, y: 1.0, w: 0.005, h: bottom - 1.0, fill: { color: 'EDEBE9' }, line: { color: 'EDEBE9', width: 0 } });
-      if (labelPlan[i] !== 'none') {
-        slide.addText(format(m.date, labelPlan[i] === 'monthYear' ? 'MMM yyyy' : 'MMM'), {
-          x: x + 0.02, y: 1.0, w: 1.1, h: 0.3, fontSize: 8, color: '605E5C', valign: 'middle',
-        });
-      }
-    });
-
-    placed.forEach(({ row, y, bar, planned, markers }) => {
-      const color = hex(row.project.color);
-      slide.addShape(pptx.ShapeType.rect, { x: 0.3, y: y + 0.04, w: 0.05, h: geo.rowH - 0.08, fill: { color }, line: { color, width: 0 } });
-      slide.addText(row.project.title, {
-        x: 0.42, y, w: 2.95, h: geo.rowH, fontSize: 10, bold: true, color: '323130', valign: 'middle', fit: 'shrink',
-      });
-      if (planned) {
-        slide.addShape(pptx.ShapeType.rect, {
-          x: planned.x, y: y + 0.05, w: planned.w, h: geo.rowH - 0.1,
-          fill: { color: 'FFFFFF', transparency: 100 }, line: { color, width: 0.75, dashType: 'dash' },
-        });
-      }
-      if (bar) {
-        slide.addShape(pptx.ShapeType.rect, { x: bar.x, y: y + 0.1, w: bar.w, h: geo.rowH - 0.2, fill: { color, transparency: 75 }, line: { color, width: 0 } });
-        if (bar.progressW > 0) {
-          slide.addShape(pptx.ShapeType.rect, { x: bar.x, y: y + 0.1, w: bar.progressW, h: geo.rowH - 0.2, fill: { color }, line: { color, width: 0 } });
-        }
-      } else {
-        slide.addText(row.failed ? strings.Export_UnavailableLabel : strings.Portfolio_Timeline_NoDates, {
-          x: geo.trackX + 0.05, y, w: 3, h: geo.rowH, fontSize: 9, color: '605E5C', valign: 'middle',
-        });
-      }
-      markers.forEach(({ x, cluster }) => {
-        const line = cluster.overdue ? 'D13438' : color;
-        const fill = cluster.done ? color : cluster.overdue ? 'FDF3F4' : 'FFFFFF';
-        slide.addShape(pptx.ShapeType.diamond, { x: x - 0.09, y: y + geo.rowH / 2 - 0.09, w: 0.18, h: 0.18, fill: { color: fill }, line: { color: line, width: 1.25 } });
-      });
-    });
-
-    // Today line
-    if (todayMidnight >= tlAxis.first && todayMidnight <= tlAxis.last) {
-      const x = slideX(tlAxis, geo, todayMidnight, 0.5);
-      slide.addShape(pptx.ShapeType.rect, { x, y: 1.0, w: 0.02, h: bottom - 1.0, fill: { color: 'D13438' }, line: { color: 'D13438', width: 0 } });
-    }
-
-    // Legend
-    const ly = Math.min(6.85, bottom + 0.2);
-    const legend: Array<{ label: string; fill: string; line: string }> = [
-      { label: strings.Portfolio_Timeline_MilestoneLegend, fill: 'FFFFFF', line: '605E5C' },
-      { label: strings.Portfolio_Timeline_MilestoneDoneLegend, fill: '605E5C', line: '605E5C' },
-      { label: strings.Portfolio_Timeline_MilestoneOverdueLegend, fill: 'FDF3F4', line: 'D13438' },
-    ];
-    legend.forEach((l, i) => {
-      const lx = 0.4 + i * 2.6;
-      slide.addShape(pptx.ShapeType.diamond, { x: lx, y: ly + 0.05, w: 0.16, h: 0.16, fill: { color: l.fill }, line: { color: l.line, width: 1.25 } });
-      slide.addText(l.label, { x: lx + 0.22, y: ly, w: 2.2, h: 0.26, fontSize: 9, color: '605E5C', valign: 'middle' });
-    });
-  }
-  return tlPages;
 }
 
 // ─── Portfolio timeline as an image / printable page ──────────────────────────
@@ -1396,6 +746,26 @@ export function printSvg(svg: string, title: string): boolean {
   // Give the SVG a beat to lay out before the dialog snapshots it.
   setTimeout(() => { w.print(); }, 300);
   return true;
+}
+
+
+// ─── Text reports (HTML / Markdown) ────────────────────────────────────────────
+
+function downloadTextReport(content: string, filename: string, format: ReportFormat): void {
+  const mime = format === 'html' ? 'text/html;charset=utf-8' : 'text/markdown;charset=utf-8';
+  downloadBlob(new Blob([content], { type: mime }), safeFileName(filename + '.' + format));
+}
+
+export function exportProjectReport(project: IProject, tasks: ITask[], format: ReportFormat): void {
+  downloadTextReport(renderProjectReport(project, tasks, format), project.title + ' - Project Report', format);
+}
+
+export function exportPortfolioReport(
+  projects: IProject[],
+  statsMap: Map<number, IProjectTaskStats> | null,
+  format: ReportFormat
+): void {
+  downloadTextReport(renderPortfolioReport(projects, statsMap, format), 'Portfolio Report', format);
 }
 
 // ─── CSV / iCalendar exports ──────────────────────────────────────────────────

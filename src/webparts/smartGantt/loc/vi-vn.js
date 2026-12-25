@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Tùy chọn',
     Toolbar_MoreOptionsTitle: 'Thêm tùy chọn',
     Toolbar_ExportToExcel: '📊 Xuất ra Excel',
-    Toolbar_ExportToPowerPoint: '📑 Xuất ra PowerPoint',
+    Toolbar_ExportHtml: '📑 Xuất ra HTML',
+    Toolbar_ExportMarkdown: '📑 Xuất ra Markdown',
     Toolbar_ScrollToTodayTitle: 'Cuộn đến hôm nay',
     Toolbar_TodayButton: '◉ Hôm nay',
     Toolbar_ImportTasks: '📥 Nhập công việc…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Không thể lưu công việc: {message}',
     SmartGantt_CouldNotDeleteTask: 'Không thể xóa công việc: {message}',
     SmartGantt_ImageExportFailed: 'Xuất hình ảnh thất bại: {message}',
-    SmartGantt_PowerPointExportFailed: 'Xuất PowerPoint thất bại: {message}',
+    SmartGantt_ReportExportFailed: 'Xuất {format} thất bại: {message}',
     SmartGantt_PortfolioExportFailed: 'Xuất danh mục thất bại: {message}',
     SmartGantt_CouldNotUpdateTask: 'Không thể cập nhật công việc: {message}',
 

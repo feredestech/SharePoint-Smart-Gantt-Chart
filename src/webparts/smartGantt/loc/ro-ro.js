@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Opțiuni',
     Toolbar_MoreOptionsTitle: 'Mai multe opțiuni',
     Toolbar_ExportToExcel: '📊 Exportați în Excel',
-    Toolbar_ExportToPowerPoint: '📑 Exportați în PowerPoint',
+    Toolbar_ExportHtml: '📑 Exportați în HTML',
+    Toolbar_ExportMarkdown: '📑 Exportați în Markdown',
     Toolbar_ScrollToTodayTitle: 'Derulați la ziua de azi',
     Toolbar_TodayButton: '◉ Astăzi',
     Toolbar_ImportTasks: '📥 Importați Sarcini…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Sarcina nu a putut fi salvată: {message}',
     SmartGantt_CouldNotDeleteTask: 'Sarcina nu a putut fi ștearsă: {message}',
     SmartGantt_ImageExportFailed: 'Exportul imaginii a eșuat: {message}',
-    SmartGantt_PowerPointExportFailed: 'Exportul în PowerPoint a eșuat: {message}',
+    SmartGantt_ReportExportFailed: 'Exportul în {format} a eșuat: {message}',
     SmartGantt_PortfolioExportFailed: 'Exportul portofoliului a eșuat: {message}',
     SmartGantt_CouldNotUpdateTask: 'Sarcina nu a putut fi actualizată: {message}',
 

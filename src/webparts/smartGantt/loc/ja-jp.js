@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ オプション',
     Toolbar_MoreOptionsTitle: 'その他のオプション',
     Toolbar_ExportToExcel: '📊 Excel にエクスポート',
-    Toolbar_ExportToPowerPoint: '📑 PowerPoint にエクスポート',
+    Toolbar_ExportHtml: '📑 HTML にエクスポート',
+    Toolbar_ExportMarkdown: '📑 Markdown にエクスポート',
     Toolbar_ScrollToTodayTitle: '今日の位置へ移動',
     Toolbar_TodayButton: '◉ 今日',
     Toolbar_ImportTasks: '📥 タスクをインポート…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'タスクを保存できませんでした: {message}',
     SmartGantt_CouldNotDeleteTask: 'タスクを削除できませんでした: {message}',
     SmartGantt_ImageExportFailed: '画像のエクスポートに失敗しました: {message}',
-    SmartGantt_PowerPointExportFailed: 'PowerPoint のエクスポートに失敗しました: {message}',
+    SmartGantt_ReportExportFailed: '{format} のエクスポートに失敗しました: {message}',
     SmartGantt_PortfolioExportFailed: 'ポートフォリオのエクスポートに失敗しました: {message}',
     SmartGantt_CouldNotUpdateTask: 'タスクを更新できませんでした: {message}',
 

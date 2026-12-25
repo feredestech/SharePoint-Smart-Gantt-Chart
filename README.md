@@ -7,7 +7,7 @@
 
 A SharePoint Framework (SPFx) web part for project management with five views — Portfolio, Gantt chart, List, Kanban board, and Dashboard — all backed by SharePoint lists. Current release: **v1.7.0** (see the [Changelog](CHANGELOG.md)).
 
-![SPFx](https://img.shields.io/badge/SPFx-1.20.0-0078D4?logo=microsoft&logoColor=white) ![Node](https://img.shields.io/badge/Node-18.x-339933?logo=nodedotjs&logoColor=white) ![React](https://img.shields.io/badge/React-17-61DAFB?logo=react&logoColor=black) ![TypeScript](https://img.shields.io/badge/TypeScript-4.7-3178C6?logo=typescript&logoColor=white) ![PnPjs](https://img.shields.io/badge/PnPjs-3.26-orange) ![pptxgenjs](https://img.shields.io/badge/pptxgenjs-4.0-blueviolet)
+![SPFx](https://img.shields.io/badge/SPFx-1.20.0-0078D4?logo=microsoft&logoColor=white) ![Node](https://img.shields.io/badge/Node-18.x-339933?logo=nodedotjs&logoColor=white) ![React](https://img.shields.io/badge/React-17-61DAFB?logo=react&logoColor=black) ![TypeScript](https://img.shields.io/badge/TypeScript-4.7-3178C6?logo=typescript&logoColor=white) ![PnPjs](https://img.shields.io/badge/PnPjs-3.26-orange)
 
 ![Gantt Chart View](docs/screenshots/screenshot-gantt.png)
 
@@ -23,7 +23,7 @@ A SharePoint Framework (SPFx) web part for project management with five views �
 - **Task Filter Bar** — Third toolbar row with text search, multi-select Status / Priority / Assignee / Phase filters, and a due-date filter (Overdue / Due Today / Due in 7 days). Active filters persist across view switches; a match count and one-click Clear keep filtering fast
 - **Project management** — Each project gets its own SharePoint list with 17 pre-built columns (status, priority, dates, assignee, % complete, phase, milestones, dependencies, baseline dates, and more)
 - **Display settings** — Customize colors (including by health), header theme, week numbering, bar style, row height, and show/hide toggles including health badges
-- **Export** — Download tasks as Excel or CSV, export a full PowerPoint project report (cover, summary, Gantt chart, and recent activity), save the Gantt as a high-resolution PNG, print or save as PDF, export milestones as an iCal (`.ics`) file, or export the Portfolio as Excel, CSV, PowerPoint, a timeline image (PNG), or print/save the timeline as PDF
+- **Export** — Download tasks as Excel or CSV, export a structured HTML or Markdown project report, save the Gantt as a high-resolution PNG, print or save as PDF, export milestones as an iCal (`.ics`) file, or export the Portfolio as Excel, CSV, HTML, Markdown, a timeline image (PNG), or print/save the timeline as PDF
 - **Import** — Bring in tasks from Excel/CSV files (including MS Project exports) or directly from Microsoft Planner, with a column-mapping screen for non-standard headers; or create a brand new project directly from an import file via the project selector dropdown. Dependencies (predecessors) are resolved to the correct tasks after import — by row number, by title, or MS Project style (e.g. `3FS+2d`). Date order (Month/Day/Year or Day/Month/Year) is auto-detected with a manual override, and a validation preview lets you skip rows with problems
 - **People picker** — Assigned To and Project Manager search your directory as you type, or accept free-text external people with an optional email
 - **Autocomplete** — the Phase field suggests values already used in the project
@@ -170,21 +170,14 @@ Downloads `<ProjectName> - Tasks.xlsx` with all task columns (name, phase, dates
 - **Export Tasks to CSV** — `<ProjectName> - Tasks.csv` (also available from the List view), including ID, dependencies, and baseline dates
 - **Export Milestones (iCal)** — `<ProjectName> - Milestones.ics` for import into Outlook or any calendar app
 - **Print / Save as PDF** — opens the browser print dialog (allow pop-ups if blocked)
-- **Portfolio** — in Portfolio view the ⋯ menu exports Excel, CSV (`Portfolio Summary.csv`), and PowerPoint (the table and the project timeline paginate across slides)
+- **Portfolio** — in Portfolio view the ⋯ menu exports Excel, CSV (`Portfolio Summary.csv`), HTML, and Markdown
 - **Copy Link** — copies a link to the current project, view, zoom, and filters
 
-### Export to PowerPoint
+### Export as HTML or Markdown
 
-![PowerPoint export — Cover, Summary, and Gantt slides](docs/screenshots/screenshot-pptx-export.png)
+Choose **Export to HTML** or **Export to Markdown** from the project or portfolio menu. Reports are generated in the browser, with no new service or library. Project reports include details, task counts, progress, tasks, assignees, dependencies and baseline dates. Portfolio reports include all non-archived projects, available statistics and dated milestones; unavailable statistics remain blank. Reports are snapshots, not a live connection to the lists.
 
-Downloads `<ProjectName> - Project Report.pptx` — a four-slide deck:
-
-| Slide | Contents |
-|---|---|
-| **Cover** | Project title, status, date range, description, and project manager |
-| **Summary** | Task counts by status, overall progress bar, and status breakdown |
-| **Gantt Timeline** | Full Gantt chart rendered as a high-resolution PNG image |
-| **Summary & Recent Activity** | Project overview on the left; tasks completed or updated in the past 7 days on the right |
+HTML is a self-contained, script-free report with accessible tables; Markdown is a portable text report. Save them in an approved SharePoint document library if they are to be used as a knowledge source. Output headings are standardized in English, while the exported data is preserved as entered.
 
 ### Export as Image (PNG)
 
@@ -227,7 +220,7 @@ Once a guest has been invited to the SharePoint site and granted **Site Member (
 |---|---|
 | View projects, tasks, and all views (Portfolio, Gantt, List, Kanban, Dashboard) | ✅ |
 | Add, edit, and delete tasks | ✅ |
-| Export to Excel, PowerPoint, and PNG | ✅ (all client-side) |
+| Export to Excel, HTML, Markdown, and PNG | ✅ (all client-side) |
 | Be assigned to tasks | ✅ (type a name, with an optional email, as free text — no Azure AD lookup required) |
 | Import tasks from Excel / CSV | ✅ |
 
@@ -310,7 +303,7 @@ The browser will open to your SharePoint workbench. Add the **Smart Gantt Chart*
 
 ## Running the Tests
 
-`npm run test:unit` compiles the logic and components under test (portfolio timeline layout, project stats, date and health helpers, the portfolio view, and the PowerPoint timeline slides) to a temporary folder and runs them with Node's built-in test runner. It needs no SharePoint connection or browser. Test files live in `tests/`.
+`npm run test:unit` compiles the logic and components under test (portfolio timeline layout, project stats, date and health helpers, the portfolio view, and the text reports and timeline exports) to a temporary folder and runs them with Node's built-in test runner. It needs no SharePoint connection or browser. Test files live in `tests/`.
 
 ## Building for Production
 
@@ -494,7 +487,6 @@ src/
 | Fluent UI | 8.125.6 | Microsoft design system components |
 | PnPjs | 3.26.0 | SharePoint REST API client |
 | SheetJS (xlsx) | 0.20.3 | Excel/CSV file parsing and export (pinned to the SheetJS CDN build — npm's last published version has unfixed CVEs) |
-| pptxgenjs | 4.0.1 | PowerPoint export |
 | date-fns | 2.30.0 | Date calculations for Gantt rendering and export |
 
 Microsoft Graph is accessed via the SPFx built-in `msGraphClientFactory` — no extra SDK required.

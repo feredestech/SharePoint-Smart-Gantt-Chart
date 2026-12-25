@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Alternativ',
     Toolbar_MoreOptionsTitle: 'Fler alternativ',
     Toolbar_ExportToExcel: '📊 Exportera till Excel',
-    Toolbar_ExportToPowerPoint: '📑 Exportera till PowerPoint',
+    Toolbar_ExportHtml: '📑 Exportera till HTML',
+    Toolbar_ExportMarkdown: '📑 Exportera till Markdown',
     Toolbar_ScrollToTodayTitle: 'Rulla till idag',
     Toolbar_TodayButton: '◉ Idag',
     Toolbar_ImportTasks: '📥 Importera uppgifter…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Det gick inte att spara uppgiften: {message}',
     SmartGantt_CouldNotDeleteTask: 'Det gick inte att ta bort uppgiften: {message}',
     SmartGantt_ImageExportFailed: 'Bildexporten misslyckades: {message}',
-    SmartGantt_PowerPointExportFailed: 'PowerPoint-exporten misslyckades: {message}',
+    SmartGantt_ReportExportFailed: '{format}-exporten misslyckades: {message}',
     SmartGantt_PortfolioExportFailed: 'Portföljexporten misslyckades: {message}',
     SmartGantt_CouldNotUpdateTask: 'Det gick inte att uppdatera uppgiften: {message}',
 

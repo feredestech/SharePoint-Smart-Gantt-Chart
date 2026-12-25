@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Optionen',
     Toolbar_MoreOptionsTitle: 'Weitere Optionen',
     Toolbar_ExportToExcel: '📊 Nach Excel exportieren',
-    Toolbar_ExportToPowerPoint: '📑 Nach PowerPoint exportieren',
+    Toolbar_ExportHtml: '📑 Nach HTML exportieren',
+    Toolbar_ExportMarkdown: '📑 Nach Markdown exportieren',
     Toolbar_ScrollToTodayTitle: 'Zu heute scrollen',
     Toolbar_TodayButton: '◉ Heute',
     Toolbar_ImportTasks: '📥 Aufgaben importieren…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Die Aufgabe konnte nicht gespeichert werden: {message}',
     SmartGantt_CouldNotDeleteTask: 'Die Aufgabe konnte nicht gelöscht werden: {message}',
     SmartGantt_ImageExportFailed: 'Bildexport fehlgeschlagen: {message}',
-    SmartGantt_PowerPointExportFailed: 'PowerPoint-Export fehlgeschlagen: {message}',
+    SmartGantt_ReportExportFailed: '{format}-Export fehlgeschlagen: {message}',
     SmartGantt_PortfolioExportFailed: 'Portfolio-Export fehlgeschlagen: {message}',
     SmartGantt_CouldNotUpdateTask: 'Die Aufgabe konnte nicht aktualisiert werden: {message}',
 

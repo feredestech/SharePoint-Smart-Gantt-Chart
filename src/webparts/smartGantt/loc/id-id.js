@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Opsi',
     Toolbar_MoreOptionsTitle: 'Opsi lainnya',
     Toolbar_ExportToExcel: '📊 Ekspor ke Excel',
-    Toolbar_ExportToPowerPoint: '📑 Ekspor ke PowerPoint',
+    Toolbar_ExportHtml: '📑 Ekspor ke HTML',
+    Toolbar_ExportMarkdown: '📑 Ekspor ke Markdown',
     Toolbar_ScrollToTodayTitle: 'Gulir ke hari ini',
     Toolbar_TodayButton: '◉ Hari Ini',
     Toolbar_ImportTasks: '📥 Impor Tugas…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Tidak dapat menyimpan tugas: {message}',
     SmartGantt_CouldNotDeleteTask: 'Tidak dapat menghapus tugas: {message}',
     SmartGantt_ImageExportFailed: 'Ekspor gambar gagal: {message}',
-    SmartGantt_PowerPointExportFailed: 'Ekspor PowerPoint gagal: {message}',
+    SmartGantt_ReportExportFailed: 'Ekspor {format} gagal: {message}',
     SmartGantt_PortfolioExportFailed: 'Ekspor portofolio gagal: {message}',
     SmartGantt_CouldNotUpdateTask: 'Tidak dapat memperbarui tugas: {message}',
 

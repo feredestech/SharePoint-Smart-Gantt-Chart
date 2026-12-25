@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Параметри',
     Toolbar_MoreOptionsTitle: 'Додаткові параметри',
     Toolbar_ExportToExcel: '📊 Експортувати в Excel',
-    Toolbar_ExportToPowerPoint: '📑 Експортувати в PowerPoint',
+    Toolbar_ExportHtml: '📑 Експортувати в HTML',
+    Toolbar_ExportMarkdown: '📑 Експортувати в Markdown',
     Toolbar_ScrollToTodayTitle: 'Перейти до сьогодні',
     Toolbar_TodayButton: '◉ Сьогодні',
     Toolbar_ImportTasks: '📥 Імпортувати завдання…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Не вдалося зберегти завдання: {message}',
     SmartGantt_CouldNotDeleteTask: 'Не вдалося видалити завдання: {message}',
     SmartGantt_ImageExportFailed: 'Помилка експорту зображення: {message}',
-    SmartGantt_PowerPointExportFailed: 'Помилка експорту в PowerPoint: {message}',
+    SmartGantt_ReportExportFailed: 'Помилка експорту в {format}: {message}',
     SmartGantt_PortfolioExportFailed: 'Помилка експорту портфеля: {message}',
     SmartGantt_CouldNotUpdateTask: 'Не вдалося оновити завдання: {message}',
 

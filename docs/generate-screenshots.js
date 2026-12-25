@@ -770,7 +770,8 @@ function exportMenuPage() {
         <div style="padding:4px 0;">
           <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;display:flex;align-items:center;gap:8px;">📥&ensp;Import Tasks…</div>
           <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;display:flex;align-items:center;gap:8px;">📊&ensp;Export to Excel</div>
-          <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;background:#EFF6FC;display:flex;align-items:center;gap:8px;">📑&ensp;Export to PowerPoint</div>
+          <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;background:#EFF6FC;display:flex;align-items:center;gap:8px;">📑&ensp;Export to HTML</div>
+          <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;background:#EFF6FC;display:flex;align-items:center;gap:8px;">📑&ensp;Export to Markdown</div>
           <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;display:flex;align-items:center;gap:8px;">🖼&ensp;Export as Image (PNG)</div>
           <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;display:flex;align-items:center;gap:8px;">🖨&ensp;Print / Save as PDF</div>
           <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;display:flex;align-items:center;gap:8px;">📄&ensp;Export Tasks to CSV</div>
@@ -1175,176 +1176,6 @@ function taskPanelLinksPage() {
   return panelShell('links', 'Edit: API Integration', content);
 }
 
-// ── 9. PowerPoint export preview ──────────────────────────────────────────
-// Renders a pixel-accurate HTML mock of the exported PPTX slides so the docs
-// can show what the output looks like without needing LibreOffice to convert.
-function pptxPreviewPage() {
-  // Slide dimensions: 13.33" × 7.5" @ 96 dpi = 1280 × 720px
-  const W = 1280, H = 720;
-  const COLOR = PROJECT.color;
-  const hex = c => c.replace('#','');
-
-  // ── Stat data ───────────────────────────────────────────────────────────
-  const byStatus = { 'Completed':2, 'In Progress':2, 'Not Started':5, 'On Hold':0, 'Cancelled':1 };
-  const total = Object.values(byStatus).reduce((a,b)=>a+b,0);
-  const overallPct = Math.round(TASKS.reduce((s,t)=>s+t.pct,0)/TASKS.length);
-
-  const statItems = [
-    { label:'Total Tasks',  value:total, bg:'#F3F2F1', fg:'#323130' },
-    { label:'Completed',    value:byStatus['Completed'],   bg:'#F1FAF1', fg:'#107C10' },
-    { label:'In Progress',  value:byStatus['In Progress'], bg:'#EFF6FC', fg:'#0078D4' },
-    { label:'On Hold',      value:byStatus['On Hold'],     bg:'#FFF4EC', fg:'#CA5010' },
-    { label:'Not Started',  value:byStatus['Not Started'], bg:'#F3F2F1', fg:'#605E5C' },
-  ];
-
-  const statusRows = [
-    { label:'Completed',   color:'#107C10' },
-    { label:'In Progress', color:'#0078D4' },
-    { label:'Not Started', color:'#8B929A' },
-    { label:'On Hold',     color:'#CA5010' },
-    { label:'Canceled',    color:'#D13438' },
-  ];
-
-  // ── Slide 1: Cover ──────────────────────────────────────────────────────
-  const coverSlide = `
-    <div style="width:${W}px;height:${H}px;background:${COLOR};position:relative;
-                font-family:'Segoe UI',Arial,sans-serif;overflow:hidden;flex-shrink:0;">
-      <!-- White lower panel -->
-      <div style="position:absolute;bottom:0;left:0;right:0;height:220px;background:#fff;"></div>
-
-      <!-- "PROJECT REPORT" label -->
-      <div style="position:absolute;top:86px;left:62px;font-size:13px;color:rgba(255,255,255,0.7);
-                  letter-spacing:3px;font-weight:400;">PROJECT REPORT</div>
-
-      <!-- Project title -->
-      <div style="position:absolute;top:110px;left:62px;right:62px;font-size:50px;font-weight:700;
-                  color:#fff;line-height:1.15;">${PROJECT.title}</div>
-
-      <!-- Status + dates -->
-      <div style="position:absolute;top:290px;left:62px;font-size:18px;color:rgba(255,255,255,0.88);">
-        Status: ${PROJECT.status}
-      </div>
-      <div style="position:absolute;top:320px;left:62px;font-size:15px;color:rgba(255,255,255,0.65);">
-        Jun 1, 2026  →  Aug 31, 2026
-      </div>
-
-      <!-- Description (in white panel) -->
-      <div style="position:absolute;bottom:140px;left:62px;right:62px;font-size:14px;color:#323130;line-height:1.5;">
-        A full redesign of the company website including UX research, visual design,<br>
-        frontend development, and QA — targeting a Q3 2026 launch.
-      </div>
-
-      <!-- Project Manager -->
-      <div style="position:absolute;bottom:90px;left:62px;font-size:13px;color:#605E5C;">
-        Project Manager: Sarah Miller
-      </div>
-
-      <!-- Generated date -->
-      <div style="position:absolute;bottom:24px;right:24px;font-size:11px;color:#605E5C;">
-        Generated June 4, 2026
-      </div>
-    </div>`;
-
-  // ── Slide 2: Project Summary ────────────────────────────────────────────
-  const barW = W - 100; // progress bar total width in px
-  const fillW = Math.round(barW * overallPct / 100);
-
-  const summarySlide = `
-    <div style="width:${W}px;height:${H}px;background:#fff;position:relative;
-                font-family:'Segoe UI',Arial,sans-serif;overflow:hidden;flex-shrink:0;">
-      <!-- Header bar -->
-      <div style="position:absolute;top:0;left:0;right:0;height:82px;background:${COLOR};
-                  display:flex;align-items:center;padding:0 38px;justify-content:space-between;">
-        <span style="font-size:24px;font-weight:700;color:#fff;">Project Summary</span>
-        <span style="font-size:14px;color:rgba(255,255,255,0.65);">${PROJECT.title}</span>
-      </div>
-
-      <!-- Stat boxes -->
-      <div style="position:absolute;top:105px;left:0;right:0;display:flex;justify-content:center;gap:14px;padding:0 32px;">
-        ${statItems.map(s=>`
-          <div style="flex:1;background:${s.bg};border:1px solid #EDEBE9;border-radius:6px;
-                      padding:14px 10px 10px;text-align:center;">
-            <div style="font-size:38px;font-weight:700;color:${s.fg};line-height:1;">${s.value}</div>
-            <div style="font-size:12px;color:#605E5C;margin-top:8px;">${s.label}</div>
-          </div>`).join('')}
-      </div>
-
-      <!-- Progress bar -->
-      <div style="position:absolute;top:310px;left:50px;right:50px;">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
-          <span style="font-size:14px;font-weight:700;color:#323130;">Overall Progress</span>
-          <span style="font-size:14px;font-weight:700;color:${COLOR};">${overallPct}%</span>
-        </div>
-        <div style="height:18px;background:#EDEBE9;border-radius:4px;overflow:hidden;">
-          <div style="width:${overallPct}%;height:100%;background:${COLOR};border-radius:4px;"></div>
-        </div>
-      </div>
-
-      <!-- Status breakdown -->
-      <div style="position:absolute;top:385px;left:50px;right:50px;">
-        <div style="font-size:13px;font-weight:700;color:#323130;margin-bottom:12px;">Status Breakdown</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 40px;">
-          ${statusRows.map(s=>{
-            const cnt = byStatus[s.label]||0;
-            const pct = Math.round(cnt/total*100);
-            return `<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#323130;">
-              <div style="width:10px;height:10px;border-radius:50%;background:${s.color};flex-shrink:0;"></div>
-              ${s.label}: <strong>${cnt}</strong> <span style="color:#605E5C;">(${pct}%)</span>
-            </div>`;
-          }).join('')}
-        </div>
-      </div>
-    </div>`;
-
-  // ── Slide 3: Gantt Timeline ─────────────────────────────────────────────
-  // Embed the full gantt SVG, scaled to fit the slide width
-  const svg = ganttSVG();
-  const ganttSlide = `
-    <div style="width:${W}px;height:${H}px;background:#fff;position:relative;
-                font-family:'Segoe UI',Arial,sans-serif;overflow:hidden;flex-shrink:0;">
-      <!-- Header bar -->
-      <div style="position:absolute;top:0;left:0;right:0;height:72px;background:${COLOR};
-                  display:flex;align-items:center;padding:0 38px;justify-content:space-between;z-index:1;">
-        <span style="font-size:24px;font-weight:700;color:#fff;">Gantt Timeline</span>
-        <span style="font-size:14px;color:rgba(255,255,255,0.65);">${PROJECT.title}</span>
-      </div>
-      <!-- Gantt SVG scaled to fit below the header -->
-      <div style="position:absolute;top:72px;left:0;right:0;bottom:0;overflow:hidden;">
-        <div style="transform:scale(0.78);transform-origin:top left;width:128%;">
-          ${svg}
-        </div>
-      </div>
-    </div>`;
-
-  // ── Page layout: 3 slides stacked vertically with slide labels ──────────
-  const slideCSS = `
-    body { background:#6B6B6B; margin:0; padding:0; }
-    .deck { display:flex; flex-direction:column; align-items:center; gap:0; padding:32px 40px; }
-    .slide-wrap { display:flex; flex-direction:column; align-items:flex-start; margin-bottom:28px; }
-    .slide-label { font-family:'Segoe UI',Arial,sans-serif; font-size:12px; color:rgba(255,255,255,0.7);
-                   margin-bottom:6px; letter-spacing:0.5px; }
-    .slide { box-shadow: 0 4px 24px rgba(0,0,0,0.5); }
-  `;
-
-  return `<!DOCTYPE html><html><head><meta charset="utf-8">
-<style>${slideCSS}</style></head><body>
-<div class="deck">
-  <div class="slide-wrap">
-    <div class="slide-label">SLIDE 1 — Cover</div>
-    <div class="slide">${coverSlide}</div>
-  </div>
-  <div class="slide-wrap">
-    <div class="slide-label">SLIDE 2 — Project Summary</div>
-    <div class="slide">${summarySlide}</div>
-  </div>
-  <div class="slide-wrap">
-    <div class="slide-label">SLIDE 3 — Gantt Timeline</div>
-    <div class="slide">${ganttSlide}</div>
-  </div>
-</div>
-</body></html>`;
-}
-
 // ── 10. Portfolio view ─────────────────────────────────────────────────────
 function portfolioPage(layout = 'cards') {
   const PROJECTS_DATA = [
@@ -1518,7 +1349,8 @@ function portfolioPage(layout = 'cards') {
       <div style="position:absolute;top:38px;right:0;background:#fff;border:1px solid #EDEBE9;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,0.12);min-width:220px;z-index:100;overflow:hidden;">
         <div style="padding:4px 0;">
           <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;display:flex;align-items:center;gap:8px;">📊&ensp;Export to Excel</div>
-          <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;background:#EFF6FC;display:flex;align-items:center;gap:8px;">📑&ensp;Export to PowerPoint</div>
+          <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;background:#EFF6FC;display:flex;align-items:center;gap:8px;">📑&ensp;Export to HTML</div>
+          <div style="padding:9px 16px;font-size:13px;color:#323130;cursor:pointer;background:#EFF6FC;display:flex;align-items:center;gap:8px;">📑&ensp;Export to Markdown</div>
         </div>
       </div>
 `}
@@ -1665,7 +1497,6 @@ async function main() {
     ['screenshot-export-menu.png',        exportMenuPage,         { width:1440, height:605 }],
     ['screenshot-import-dialog.png',      importSourceDialogPage, { width:1440, height:865 }],
     ['screenshot-milestone.png',          milestoneZoomPage,      { width:820,  height:360 }],
-    ['screenshot-pptx-export.png',        pptxPreviewPage,        { width:1360, height:2480 }],
   ];
 
   for (const [filename, htmlFn, vp] of shots) {

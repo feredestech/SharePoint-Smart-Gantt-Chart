@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Επιλογές',
     Toolbar_MoreOptionsTitle: 'Περισσότερες επιλογές',
     Toolbar_ExportToExcel: '📊 Εξαγωγή σε Excel',
-    Toolbar_ExportToPowerPoint: '📑 Εξαγωγή σε PowerPoint',
+    Toolbar_ExportHtml: '📑 Εξαγωγή σε HTML',
+    Toolbar_ExportMarkdown: '📑 Εξαγωγή σε Markdown',
     Toolbar_ScrollToTodayTitle: 'Μετάβαση σε σήμερα',
     Toolbar_TodayButton: '◉ Σήμερα',
     Toolbar_ImportTasks: '📥 Εισαγωγή Εργασιών…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Δεν ήταν δυνατή η αποθήκευση της εργασίας: {message}',
     SmartGantt_CouldNotDeleteTask: 'Δεν ήταν δυνατή η διαγραφή της εργασίας: {message}',
     SmartGantt_ImageExportFailed: 'Η εξαγωγή εικόνας απέτυχε: {message}',
-    SmartGantt_PowerPointExportFailed: 'Η εξαγωγή PowerPoint απέτυχε: {message}',
+    SmartGantt_ReportExportFailed: 'Η εξαγωγή {format} απέτυχε: {message}',
     SmartGantt_PortfolioExportFailed: 'Η εξαγωγή χαρτοφυλακίου απέτυχε: {message}',
     SmartGantt_CouldNotUpdateTask: 'Δεν ήταν δυνατή η ενημέρωση της εργασίας: {message}',
 

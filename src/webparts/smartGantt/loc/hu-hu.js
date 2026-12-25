@@ -29,7 +29,8 @@ define([], function () {
     Toolbar_OptionsButton: '⚙ Beállítások',
     Toolbar_MoreOptionsTitle: 'További beállítások',
     Toolbar_ExportToExcel: '📊 Exportálás Excelbe',
-    Toolbar_ExportToPowerPoint: '📑 Exportálás PowerPointba',
+    Toolbar_ExportHtml: '📑 Exportálás HTMLba',
+    Toolbar_ExportMarkdown: '📑 Exportálás Markdownba',
     Toolbar_ScrollToTodayTitle: 'Görgetés a mai napra',
     Toolbar_TodayButton: '◉ Ma',
     Toolbar_ImportTasks: '📥 Feladatok importálása…',
@@ -420,7 +421,7 @@ define([], function () {
     SmartGantt_CouldNotSaveTask: 'Nem sikerült menteni a feladatot: {message}',
     SmartGantt_CouldNotDeleteTask: 'Nem sikerült törölni a feladatot: {message}',
     SmartGantt_ImageExportFailed: 'A kép exportálása sikertelen: {message}',
-    SmartGantt_PowerPointExportFailed: 'A PowerPoint-exportálás sikertelen: {message}',
+    SmartGantt_ReportExportFailed: 'A {format}-exportálás sikertelen: {message}',
     SmartGantt_PortfolioExportFailed: 'A portfólió exportálása sikertelen: {message}',
     SmartGantt_CouldNotUpdateTask: 'Nem sikerült frissíteni a feladatot: {message}',
 

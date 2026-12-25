@@ -24,6 +24,7 @@
     "../src/webparts/smartGantt/components/localeUtils.ts",
     "../src/webparts/smartGantt/components/views/PortfolioTimeline.tsx",
     "../src/webparts/smartGantt/components/views/PortfolioView.tsx",
-    "../src/webparts/smartGantt/services/ExportService.ts"
+    "../src/webparts/smartGantt/services/ExportService.ts",
+    "../src/webparts/smartGantt/services/TextReportService.ts"
   ]
 }
